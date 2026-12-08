@@ -4,10 +4,11 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Isha Mimani | Brand Strategy</title>
-  <meta name="description" content="Isha Mimani, Senior Brand Consultant in New Delhi. Brand strategy, campaigns and creative direction for 20+ luxury and consumer brands." />
+  <meta name="description" content="Isha Mimani, Senior Brand Consultant in New Delhi: social media, branding, website development, pitch decks and social media roadmaps." />
   <meta property="og:title" content="Isha Mimani | Brand Strategy" />
-  <meta property="og:description" content="Selected brand work: Forest Essentials, DLF Emporio, The Chanakya, Label Advaya and more." />
-  <meta property="og:image" content="../assets/work/forestessentials-2.jpg" />
+  <meta property="og:description" content="Social media, branding, websites and pitches for The Chanakya, DLF Emporio, Hyatt Regency Jaipur, THE Park Hotels and more." />
+  <meta property="og:image" content="../assets/social/chanakya-0.jpg" />
+  <meta name="theme-color" content="#f9dde5" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;700&display=swap" rel="stylesheet" />
@@ -21,74 +22,52 @@
       <button type="button" data-mode="spiral" aria-pressed="false">Spiral</button>
     </div>
     <nav class="nav" aria-label="Primary">
-      <a class="roll" href="#works">All works</a>
-      <a class="roll" href="#about">About</a>
+      <a class="roll" href="#social">Social</a>
+      <a class="roll" href="#branding">Branding</a>
+      <a class="roll" href="#web">Web</a>
+      <a class="roll" href="#pitch">Pitches</a>
+      <a class="roll" href="#forward">Way forward</a>
       <a class="roll" href="#contact">Contact</a>
     </nav>
   </header>
 
   <main id="top">
     <!-- 3D FIELD -->
-    <section class="home" id="home" aria-label="Selected work">
+    <section class="home" id="home" aria-label="Social media work">
       <div class="home__stage" id="stage">
         <div class="home__grid" aria-hidden="true"></div>
         <div class="field" id="field">
           <p class="field__name" aria-hidden="true">Isha<br />Mimani</p>
         </div>
-        <h1 class="sr">Isha Mimani, Senior Brand Consultant: brand strategy, campaigns and creative direction</h1>
+        <h1 class="sr">Isha Mimani, Senior Brand Consultant: social media, branding, websites and pitches</h1>
         <div class="home__bar">
-          <span>Brand strategy &amp; creative direction</span>
-          <span><b id="count">8</b> / 8 selected <a href="#works">Works</a></span>
+          <span>Brand strategy &amp; social media</span>
+          <span><b id="count">1</b> / <span id="total">10</span> social accounts · <a href="#social">See the work</a></span>
           <span>New Delhi · © <span class="year"></span></span>
         </div>
         <p class="home__hint" id="hint">Scroll</p>
       </div>
     </section>
 
-    <!-- WORKS -->
-    <section class="works" id="works">
-      <div class="works__top">
-        <h2 class="giant">Works</h2>
-        <div class="mode mode--inline" role="group" aria-label="Works view">
-          <button type="button" data-view="grid" aria-pressed="true">Grid</button>
-          <button type="button" data-view="list" aria-pressed="false">List</button>
-        </div>
-      </div>
-      <div class="works__grid" id="worksGrid"></div>
-      <ol class="works__list" id="worksList" hidden></ol>
-      <p class="works__note">Imagery from each brand's public Instagram. All rights belong to the brands.</p>
-    </section>
+    <!-- the five work sections are built from portfolio.js -->
+    <div id="sections"></div>
 
-    <!-- ABOUT (blue) -->
-    <section class="about" id="about">
+    <!-- ABOUT -->
+    <section class="about light" id="about">
       <p class="about__word" aria-hidden="true">About</p>
       <div class="meta">
         <span>Based in New Delhi / India</span>
         <span>Since 2022</span>
-        <span>Strategy / Campaigns / Creative / Performance</span>
+        <span>Social / Branding / Web / Pitches</span>
       </div>
       <div class="about__body">
         <h2 class="caps">I don't just market brands.<br />I define how they feel.</h2>
         <p class="about__lede" id="summary"></p>
       </div>
-    </section>
-
-    <!-- HOW (white) -->
-    <section class="light how">
-      <div class="how__words" aria-hidden="true">
-        <span>How</span><span class="i1">I</span><span class="i2">build<sup>brands</sup></span>
-      </div>
-      <p class="how__text">Every brief starts with the audience. I find what a brand should stand for, then make sure every touchpoint says it: the campaign, the shoot, the post, the event. Good brand work should also move numbers, so I tie creative to performance and keep the reporting honest.</p>
-    </section>
-
-    <!-- SERVICES (white) -->
-    <section class="light services" id="services">
-      <h2 class="giant">Services</h2>
-      <div class="services__grid" id="serviceGrid"></div>
       <dl class="stats" id="stats"></dl>
     </section>
 
-    <!-- EXPERIENCE (blue) -->
+    <!-- CAREER -->
     <section class="team" id="experience">
       <h2 class="giant">Career</h2>
       <div class="team__wrap">
@@ -97,13 +76,12 @@
       </div>
       <div class="team__foot">
         <div><h3 class="caps">Education</h3><ul id="education"></ul></div>
-        <div><h3 class="caps">Also worked with</h3><ul id="also"></ul></div>
         <div><h3 class="caps">Toolkit</h3><ul class="inline" id="skills"></ul></div>
       </div>
     </section>
   </main>
 
-  <!-- FOOTER (white) -->
+  <!-- FOOTER -->
   <footer class="light footer" id="contact">
     <div class="footer__top">
       <div>
@@ -111,11 +89,11 @@
         <p class="small">© <span class="year"></span> Isha Mimani<br />Senior Brand Consultant</p>
       </div>
       <ul class="small">
-        <li><a class="roll" href="#top">Home</a></li>
-        <li><a class="roll" href="#works">All works</a></li>
-        <li><a class="roll" href="#about">About</a></li>
-        <li><a class="roll" href="#services">Services</a></li>
-        <li><a class="roll" href="#experience">Career</a></li>
+        <li><a class="roll" href="#social">Social media</a></li>
+        <li><a class="roll" href="#branding">Branding</a></li>
+        <li><a class="roll" href="#web">Website development</a></li>
+        <li><a class="roll" href="#pitch">Pitch decks</a></li>
+        <li><a class="roll" href="#forward">Way forward</a></li>
       </ul>
       <ul class="small">
         <li class="muted">Find me</li>
@@ -127,6 +105,7 @@
         <li><a class="roll" href="mailto:ishamimani04@gmail.com">Email</a></li>
       </ul>
     </div>
+    <p class="footer__note">Logos and imagery belong to the respective brands and are shown from their public Instagram profiles.</p>
     <p class="footer__word" aria-hidden="true">ISHA MIMANI</p>
   </footer>
 
@@ -139,7 +118,7 @@
       <p class="case__blurb" id="caseBlurb"></p>
       <ul class="case__work" id="caseWork"></ul>
     </div>
-    <div class="case__grid" id="caseGrid"></div>
+    <div class="case__strip" id="caseStrip"></div>
     <a class="case__link roll" id="caseLink" target="_blank" rel="noopener"></a>
   </dialog>
 
@@ -147,6 +126,7 @@
   <div class="dot" id="dot" aria-hidden="true"></div>
 
   <script src="../data.js"></script>
+  <script src="portfolio.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
