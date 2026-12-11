@@ -1,4 +1,4 @@
-// Isha Mimani — k95-style edition. Person/career from ../data.js, work from portfolio.js.
+// Isha Mimani, k95-style edition. Person/career from ../data.js, work from portfolio.js.
 (() => {
   const D = window.PORTFOLIO, W = window.WORK;
   const $ = (s, r = document) => r.querySelector(s);
@@ -25,7 +25,7 @@
       t.setAttribute("aria-label", `${b.name}: open`);
       t.innerHTML = `<img src="${post(b.id, n)}" alt="" draggable="false" loading="${bi < 5 ? "eager" : "lazy"}">`;
       t.addEventListener("click", () => openCase(b, W[0]));
-      t.addEventListener("pointerenter", () => { tip.textContent = `${b.name} — ${b.cat}`; tip.classList.add("show"); });
+      t.addEventListener("pointerenter", () => { tip.textContent = `${b.name} · ${b.cat}`; tip.classList.add("show"); });
       t.addEventListener("pointerleave", () => tip.classList.remove("show"));
       field.appendChild(t);
       tiles.push({ node: t, brand: bi, k: tiles.length, s: [1, 0.82, 1.18, 0.92][tiles.length % 4] });
@@ -71,6 +71,7 @@
       });
       if (front !== lastFront) { lastFront = front; $("#count").textContent = front + 1; }
       $("#hint").style.opacity = p > 0.04 ? 0 : 1;
+      $("#line").style.opacity = p > 0.12 ? 0 : 1;
     }
     requestAnimationFrame(frame);
   }
@@ -89,71 +90,136 @@
   const header = $("#header");
   const onScroll = () => header.classList.toggle("past-home", home.getBoundingClientRect().bottom < 120);
   addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("load", onScroll);
   onScroll();
 
-  /* ---------- the five sections ---------- */
+  /* ---------- the five sections: sticker cards that tilt, flip and play ---------- */
   const art = (b) => b.logo
-    ? `<img class="cover__logo" src="${logo(b.logo)}" alt="${esc(b.name)} logo" loading="lazy">`
+    ? `<span class="cover${b.logoPad ? " cover--pad" : ""}" style="--logo-bg:${b.logoBg || "#fff"}">${[].concat(b.logo).map((f) => `<img class="cover__logo" src="${logo(f)}" alt="${esc(b.name)} logo" loading="lazy">`).join("")}</span>`
     : `<span class="cover__type">${esc(b.name)}</span>`;
+  const marked = (t) => esc(t).replace(/\*(.+?)\*/g, "<mark>$1</mark>");
+  const igURL = (h) => `https://www.instagram.com/${h}/`;
+  const igLinks = (b, cls) => (b.handles || []).length
+    ? `<p class="${cls}">${b.handles.map((h) => `<a href="${igURL(h)}" target="_blank" rel="noopener">@${esc(h)}</a>`).join(" ")}</p>`
+    : "";
+  const viewsLabel = (b, n) => (b.views && b.views[n] ? `▶ ${b.views[n]} views` : "");
 
-  function coverHTML(b, withSlides) {
-    const slides = withSlides && b.posts
-      ? `<div class="slides" aria-hidden="true"><div class="bars">${"<span><i></i></span>".repeat(b.posts)}</div>${Array.from({ length: b.posts }, () => "<img alt=\"\">").join("")}</div>
-         <span class="cover__hint" aria-hidden="true">${canHover ? "Hover" : "Playing"} ▸</span>`
+  function artHTML(b, slides) {
+    const s = slides && b.posts
+      ? `<div class="slides" aria-hidden="true"><div class="bars">${"<span><i></i></span>".repeat(b.posts)}</div>${Array.from({ length: b.posts }, () => "<img alt=\"\">").join("")}${b.views ? "<span class=\"views\"></span>" : ""}</div>
+         <span class="peek" aria-hidden="true">${canHover ? "Hover for reels" : "Reels"}</span>`
       : "";
-    return `<div class="cover__art">${art(b)}${slides}</div>`;
+    return `${art(b)}${s}`;
+  }
+
+  function cardHTML(b, si, bi, sec) {
+    const n = pad(bi + 1);
+    const stamp = b.stamp ? `<span class="stamp">${esc(b.stamp)}</span>` : "";
+    const pts = (b.points || []).map((s) => `<li>${esc(s)}</li>`).join("");
+    return `<article class="card" data-sec="${si}" data-b="${bi}">
+      <div class="card__in">
+        <div class="card__face card__front">
+          <button class="card__art" type="button" aria-label="${esc(b.name)}: open the work">${artHTML(b, sec.id === "social")}</button>
+          ${stamp}
+          <div class="card__meta">
+            <span class="card__no">${n}</span>
+            <div><h3 class="card__name">${esc(b.name)}</h3><p class="card__tag">${esc(b.tag || b.cat)}</p>${igLinks(b, "card__ig")}</div>
+          </div>
+          <button class="card__flip" type="button" aria-expanded="false">What I did <span aria-hidden="true">↻</span></button>
+        </div>
+        <div class="card__face card__back" inert>
+          <p class="card__cat">${esc(b.cat)}</p>
+          <h3 class="card__name">${esc(b.name)}</h3>
+          <ul class="card__pts">${pts}</ul>
+          <div class="card__acts">
+            <button class="card__open" type="button">See the work ↗</button>
+            <button class="card__flip" type="button" aria-expanded="true">Flip back <span aria-hidden="true">↺</span></button>
+          </div>
+        </div>
+      </div>
+    </article>`;
+  }
+
+  // the single pitch gets one wide sticker with the whole story on show
+  function featureHTML(b, si, sec) {
+    return `<article class="feat" data-sec="${si}" data-b="0">
+      <button class="card__art feat__art" type="button" aria-label="${esc(b.name)}: open">${art(b)}</button>
+      ${b.stamp ? `<span class="stamp">${esc(b.stamp)}</span>` : ""}
+      <div class="feat__body">
+        <p class="card__cat">${esc(b.cat)}</p>
+        <h3 class="feat__name">${esc(b.name)}</h3>
+        <p class="card__tag">${esc(b.tag)}</p>
+        ${igLinks(b, "card__ig")}
+        <p class="feat__text">${esc(b.text)}</p>
+        <ul class="feat__pts">${(b.points || []).map((p, k) => `<li><span>${pad(k + 1)}</span>${esc(p)}</li>`).join("")}</ul>
+        <button class="card__open" type="button">See the pitch ↗</button>
+      </div>
+    </article>`;
   }
 
   const host = $("#sections");
   W.forEach((sec, si) => {
     const el = document.createElement("section");
-    el.className = "sec" + (si % 2 ? " light" : " grid-bg");
+    el.className = "sec sec--" + sec.id + (si % 2 ? " light" : "");
     el.id = sec.id;
     el.setAttribute("aria-labelledby", sec.id + "-title");
+    const short = { social: "Social", branding: "Branding", web: "Websites", pitch: "Pitches", forward: "Way forward" }[sec.id] || sec.title;
     const head = `<div class="sec__head">
-        <div><span class="sec__num">${sec.num} / 05</span><h2 class="sec__title" id="${sec.id}-title">${esc(sec.title)}</h2></div>
-        <div><p class="sec__intro">${esc(sec.intro)}</p><ul class="chips">${sec.services.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>
-      </div>`;
-    let body;
-    if (sec.id === "pitch") {
-      const b = sec.brands[0];
-      body = `<div class="feature">
-          <button class="cover" type="button" data-sec="${si}" data-b="0" aria-label="${esc(b.name)}: open">${coverHTML(b, false)}</button>
-          <div><p class="caps">${esc(b.cat)}</p><h3 class="feature__name">${esc(b.name)}</h3>
-            <p class="feature__text">${esc(b.text)}</p>
-            <ul class="ticks">${b.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></div>
-        </div>`;
-    } else {
-      const cls = sec.brands.length === 3 ? "covers covers--3" : "covers";
-      body = `<div class="${cls}">${sec.brands.map((b, bi) => `
-          <button class="cover" type="button" data-sec="${si}" data-b="${bi}">
-            ${coverHTML(b, sec.id === "social")}
-            <div><h3 class="cover__name">${esc(b.name)}</h3><p class="cover__cat">${esc(b.cat)}</p></div>
-            <p class="cover__text">${esc(b.text)}</p>
-          </button>`).join("")}</div>`;
-    }
+        <p class="sec__num">${sec.num} / 05 · ${esc(short)}</p>
+        <h2 class="sec__title" id="${sec.id}-title">${esc(sec.title)}</h2>
+        <p class="sec__intro">${marked(sec.intro)}</p>
+      </div>
+      <div class="band" aria-label="What I did: ${esc(sec.services.join(", "))}"><div class="band__track" aria-hidden="true">${
+        Array(4).fill(sec.services.map((s) => `<span>${esc(s)}</span><i>/</i>`).join("")).join("")}</div></div>`;
+    const body = sec.id === "pitch"
+      ? featureHTML(sec.brands[0], si, sec)
+      : `<div class="cards${sec.brands.length === 3 ? " cards--3" : ""}">${sec.brands.map((b, bi) => cardHTML(b, si, bi, sec)).join("")}</div>`;
     el.innerHTML = head + body;
     host.appendChild(el);
   });
-  host.querySelectorAll(".cover").forEach((c) => c.addEventListener("click", () => {
-    const sec = W[+c.dataset.sec]; openCase(sec.brands[+c.dataset.b], sec);
-  }));
 
-  /* ---------- hover slideshows (stories-style) ---------- */
+  host.querySelectorAll(".feat").forEach((f) => {
+    const sec = W[+f.dataset.sec], b = sec.brands[0];
+    f.querySelectorAll(".card__art, .card__open").forEach((x) => x.addEventListener("click", () => openCase(b, sec)));
+  });
+  host.querySelectorAll(".card").forEach((c) => {
+    const sec = W[+c.dataset.sec], b = sec.brands[+c.dataset.b];
+    const inner = c.querySelector(".card__in"), front = c.querySelector(".card__front"), back = c.querySelector(".card__back");
+    const flip = (on) => {
+      c.classList.toggle("is-flipped", on);
+      front.inert = on; back.inert = !on;
+      c.querySelectorAll(".card__flip").forEach((x) => x.setAttribute("aria-expanded", String(on)));
+      (on ? back.querySelector(".card__open") : front.querySelector(".card__flip")).focus({ preventScroll: true });
+    };
+    c.querySelectorAll(".card__flip").forEach((x) => x.addEventListener("click", () => flip(!c.classList.contains("is-flipped"))));
+    c.querySelector(".card__art").addEventListener("click", () => openCase(b, sec));
+    c.querySelector(".card__open").addEventListener("click", () => openCase(b, sec));
+    if (canHover && !reduce) {
+      c.addEventListener("pointermove", (e) => {
+        const r = inner.getBoundingClientRect();
+        inner.style.setProperty("--tx", `${((e.clientY - r.top) / r.height - 0.5) * -4}deg`);
+        inner.style.setProperty("--ty", `${((e.clientX - r.left) / r.width - 0.5) * 5}deg`);
+      });
+      c.addEventListener("pointerleave", () => { inner.style.setProperty("--tx", "0deg"); inner.style.setProperty("--ty", "0deg"); });
+    }
+  });
+
+  /* ---------- hover slideshows (stories-style) on the social logos ---------- */
   const DUR = 1400;
-  host.querySelectorAll("#social .cover").forEach((c) => {
-    const b = social[+c.dataset.b];
-    const imgs = [...c.querySelectorAll(".slides img")], bars = [...c.querySelectorAll(".bars span")];
+  host.querySelectorAll("#social .card").forEach((c) => {
+    const b = social[+c.dataset.b], artEl = c.querySelector(".card__art");
+    const imgs = [...c.querySelectorAll(".slides img")], bars = [...c.querySelectorAll(".bars span")], badge = c.querySelector(".views");
     if (!imgs.length) return;
     let timer = 0, i = 0;
     const show = (n) => {
       i = n % imgs.length;
       imgs.forEach((im, k) => im.classList.toggle("is-on", k === i));
+      if (badge) badge.textContent = (i === 0 ? "Top reel · " : "") + viewsLabel(b, i);
       bars.forEach((s, k) => { s.className = k < i ? "done" : ""; });
       void bars[i].offsetWidth; bars[i].className = "run"; bars[i].style.setProperty("--dur", DUR + "ms");
     };
     const play = () => {
-      if (timer) return;
+      if (timer || c.classList.contains("is-flipped")) return;
       imgs.forEach((im, k) => { if (!im.src) im.src = post(b.id, k); });
       c.classList.add("is-playing");
       show(0);
@@ -161,10 +227,10 @@
     };
     const stop = () => { clearInterval(timer); timer = 0; c.classList.remove("is-playing"); bars.forEach((s) => (s.className = "")); };
     if (canHover) {
-      c.addEventListener("pointerenter", play); c.addEventListener("pointerleave", stop);
-      c.addEventListener("focus", play); c.addEventListener("blur", stop);
+      artEl.addEventListener("pointerenter", play); artEl.addEventListener("pointerleave", stop);
+      artEl.addEventListener("focus", play); artEl.addEventListener("blur", stop);
     } else {
-      new IntersectionObserver(([e]) => (e.isIntersecting ? play() : stop()), { threshold: 0.75 }).observe(c.querySelector(".cover__art"));
+      new IntersectionObserver(([e]) => (e.isIntersecting ? play() : stop()), { threshold: 0.75 }).observe(artEl);
     }
   });
 
@@ -189,7 +255,7 @@
     const x = D.experience[i];
     list.querySelectorAll("button").forEach((b, k) => { b.setAttribute("aria-selected", String(k === i)); b.tabIndex = k === i ? 0 : -1; });
     detail.setAttribute("aria-labelledby", "role-" + i);
-    detail.innerHTML = `<p class="caps">${pad(i + 1)} / ${pad(D.experience.length)} — ${esc(x.period)} · ${esc(x.place)}</p>
+    detail.innerHTML = `<p class="caps">${pad(i + 1)} / ${pad(D.experience.length)} · ${esc(x.period)} · ${esc(x.place)}</p>
       <h3>${esc(x.role)}</h3><p class="caps">${esc(x.company)}</p>
       <ul>${x.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>`;
   }
@@ -200,17 +266,19 @@
   /* ---------- case study ---------- */
   const dlg = $("#case");
   function openCase(b, sec) {
-    $("#caseMeta").textContent = `${sec.num} ${sec.title} — ${b.cat}`;
+    $("#caseMeta").textContent = `${sec.num} ${sec.title} · ${b.cat}`;
     $("#caseTitle").textContent = b.name;
     $("#caseBlurb").textContent = b.text;
     $("#caseWork").innerHTML = (b.points || sec.services).map((w) => `<li>${esc(w)}</li>`).join("");
+    $("#caseWorkTitle").textContent = b.points ? "What I did" : "Services";
     const strip = $("#caseStrip");
     strip.hidden = !b.posts;
-    strip.innerHTML = b.posts ? Array.from({ length: b.posts }, (_, n) => `<img src="${post(b.id, n)}" alt="${esc(b.name)} post ${n + 1}" loading="lazy">`).join("") : "";
-    const a = $("#caseLink");
-    const href = b.url || (b.handle ? `https://www.instagram.com/${b.handle}/` : "");
-    a.hidden = !href;
-    if (href) { a.href = href; a.textContent = b.url ? `${b.url.replace(/^https?:\/\//, "").replace(/\/$/, "")} ↗` : `@${b.handle} on Instagram ↗`; rollify(a); }
+    strip.innerHTML = b.posts ? Array.from({ length: b.posts }, (_, n) => `<figure><img src="${post(b.id, n)}" alt="${esc(b.name)} reel ${n + 1}" loading="lazy">${b.views ? `<figcaption>${esc(viewsLabel(b, n))}</figcaption>` : ""}</figure>`).join("") : "";
+    const links = $("#caseLinks");
+    const items = (b.handles || []).map((h) => [igURL(h), `@${h} on Instagram ↗`]);
+    if (b.url) items.unshift([b.url, `${b.url.replace(/^https?:\/\//, "").replace(/\/$/, "")} ↗`]);
+    links.innerHTML = items.map(([u, t]) => `<a class="case__link roll" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("");
+    links.querySelectorAll(".roll").forEach(rollify);
     tip.classList.remove("show");
     dlg.showModal();
   }

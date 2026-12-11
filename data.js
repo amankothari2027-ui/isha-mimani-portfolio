@@ -24,7 +24,7 @@ window.PORTFOLIO = {
       id: "forest-essentials",
       name: "Forest Essentials",
       category: "Luxury Ayurveda · Beauty",
-      year: "2025 — Now",
+      year: "2025 to now",
       via: "Beam and Words",
       handle: "forestessentials",
       prefix: "forestessentials",
@@ -37,7 +37,7 @@ window.PORTFOLIO = {
       id: "dlf-emporio",
       name: "DLF Emporio",
       category: "Luxury Retail",
-      year: "2025 — Now",
+      year: "2025 to now",
       via: "Beam and Words",
       handle: "dlfemporio",
       prefix: "dlfemporio",
@@ -50,7 +50,7 @@ window.PORTFOLIO = {
       id: "the-chanakya",
       name: "The Chanakya",
       category: "Luxury Retail · Experiential",
-      year: "2025 — Now",
+      year: "2025 to now",
       via: "Beam and Words",
       handle: "the.chanakya",
       prefix: "thechanakya",
@@ -63,7 +63,7 @@ window.PORTFOLIO = {
       id: "label-advaya",
       name: "Label Advaya",
       category: "Fashion",
-      year: "2025 — Now",
+      year: "2025 to now",
       via: "Beam and Words",
       handle: "labeladvaya",
       prefix: "labeladvaya",
@@ -76,7 +76,7 @@ window.PORTFOLIO = {
       id: "diva",
       name: "Diva Restaurants",
       category: "Hospitality · F&B",
-      year: "2025 — Now",
+      year: "2025 to now",
       via: "Beam and Words",
       handle: "divarestaurants",
       prefix: "divarestaurants",
@@ -102,7 +102,7 @@ window.PORTFOLIO = {
       id: "almost-gods",
       name: "Almost Gods",
       category: "Fashion · Streetwear",
-      year: "2025 — Now",
+      year: "2025 to now",
       via: "Beam and Words",
       handle: "almostgods",
       prefix: "almostgods",
@@ -115,7 +115,7 @@ window.PORTFOLIO = {
       id: "sobisco",
       name: "Sobisco",
       category: "FMCG",
-      year: "2024 — 2025",
+      year: "2024 to 2025",
       via: "Brand Affair",
       handle: "sobisco.india",
       prefix: "sobiscoindia",
@@ -126,7 +126,7 @@ window.PORTFOLIO = {
     },
   ],
 
-  // Brands without a verified gallery handle — shown as a text panel on the wall and in the list.
+  // Brands without a verified gallery handle, shown as a text panel on the wall and in the list.
   alsoWorkedWith: [
     { name: "Hyatt Jaipur", note: "Experiential campaign" },
     { name: "Savage × Painkiller", note: "Brand project" },
@@ -140,7 +140,7 @@ window.PORTFOLIO = {
     {
       company: "Beam and Words",
       role: "Senior Brand Consultant",
-      period: "Jun 2025 — Present",
+      period: "Jun 2025 to Present",
       place: "Delhi",
       points: [
         "Strengthened brand positioning across 20+ luxury and consumer brands in hospitality, fashion and lifestyle.",
@@ -152,7 +152,7 @@ window.PORTFOLIO = {
     {
       company: "Brand Affair",
       role: "Brand Consultant",
-      period: "May 2024 — May 2025",
+      period: "May 2024 to May 2025",
       place: "Kolkata",
       points: [
         "Ran end-to-end marketing strategy for 10+ brands across FMCG, hospitality and lifestyle.",
@@ -164,7 +164,7 @@ window.PORTFOLIO = {
     {
       company: "Zerome Kabel (Chetak Cable Industries)",
       role: "Founder's Office, Strategy & Marketing",
-      period: "Jul 2025 — Nov 2025",
+      period: "Jul 2025 to Nov 2025",
       place: "Remote",
       points: [
         "Built the brand's digital presence from zero, growing social engagement 35–40% in the first months.",
@@ -175,7 +175,7 @@ window.PORTFOLIO = {
     {
       company: "Ace Sportz",
       role: "Marketing & Customer Success Strategist",
-      period: "May 2024 — Jun 2025",
+      period: "May 2024 to Jun 2025",
       place: "Kolkata",
       points: [
         "Raised customer engagement 30% with targeted acquisition and lifecycle marketing.",
@@ -194,7 +194,7 @@ window.PORTFOLIO = {
   ],
 
   education: [
-    { school: "FLAME University", detail: "BBA, Marketing major", period: "2021 — 2024", place: "Pune" },
+    { school: "FLAME University", detail: "BBA, Marketing major", period: "2021 to 2024", place: "Pune" },
   ],
 
   skills: [

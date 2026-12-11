@@ -1,4 +1,4 @@
-// Isha Mimani — Weichie-style edition. Content comes from ../data.js.
+// Isha Mimani, Weichie-style edition. Content comes from ../data.js.
 (() => {
   const D = window.PORTFOLIO;
   const $ = (s, r = document) => r.querySelector(s);
