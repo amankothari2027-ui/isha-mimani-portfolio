@@ -6,14 +6,13 @@ window.PORTFOLIO = {
     role: "Senior Brand Consultant",
     tagline: "Equal parts strategist and explorer.",
     summary:
-      "Brand strategy and marketing for 20+ consumer and luxury brands across hospitality, fashion, beauty and FMCG. I ask better questions, stay curious, and turn ideas into measurable business impact.",
+      "Brand strategy and marketing for consumer and luxury brands across hospitality, fashion, beauty and FMCG. I ask better questions, stay curious, and turn ideas into measurable business impact.",
     email: "ishamimani04@gmail.com",
     linkedin: "https://www.linkedin.com/in/isha-mimani-0654261b9/",
     location: "New Delhi, India",
   },
 
   stats: [
-    { value: "20+", label: "Luxury & consumer brands" },
     { value: "10+", label: "Branding projects delivered" },
     { value: "35–45%", label: "Lift in campaign performance" },
     { value: "95%", label: "Client retention at Brand Affair" },
@@ -143,9 +142,9 @@ window.PORTFOLIO = {
       period: "Jun 2025 to Present",
       place: "Delhi",
       points: [
-        "Strengthened brand positioning across 20+ luxury and consumer brands in hospitality, fashion and lifestyle.",
+        "Strengthened brand positioning across luxury and consumer brands in hospitality, fashion and lifestyle.",
         "Improved campaign performance by 35–45% through audience insight and sharper execution.",
-        "Led 7–10 client portfolios at once, improving execution efficiency by 40%.",
+        "Led several client portfolios at once, improving execution efficiency by 40%.",
         "Led creative direction for campaigns and brand shoots to keep luxury identities consistent.",
       ],
     },
@@ -155,7 +154,7 @@ window.PORTFOLIO = {
       period: "May 2024 to May 2025",
       place: "Kolkata",
       points: [
-        "Ran end-to-end marketing strategy for 10+ brands across FMCG, hospitality and lifestyle.",
+        "Ran end-to-end marketing strategy for brands across FMCG, hospitality and lifestyle.",
         "Data-led campaigns lifted engagement by 40% and conversions by 30%.",
         "Improved Meta Ads ROI by 45% through audience segmentation and refinement.",
         "Contributed to a 95% client retention rate.",
