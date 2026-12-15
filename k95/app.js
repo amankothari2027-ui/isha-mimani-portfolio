@@ -44,13 +44,13 @@
     const t = document.createElement("button");
     t.type = "button"; t.className = "tile";
     if (it.doc) t.style.background = it.b.logoBg || "#000"; // cut-outs sit on the brand colour, never white
-    t.setAttribute("aria-label", `${it.b.name}: look closer`);
+    t.setAttribute("aria-label", `${it.b.name}: open the work`);
     t.innerHTML = `<img src="${it.src}" alt="" draggable="false" loading="${k < 30 ? "eager" : "lazy"}">`;
     t.addEventListener("pointerenter", () => { tip.textContent = `${it.b.name} · ${it.b.cat}`; tip.classList.add("show"); });
     t.addEventListener("pointerleave", () => tip.classList.remove("show"));
     t._it = it;
     // keyboard only: a mouse or touch press is resolved on pointerup, because the globe keeps turning under the pointer
-    t.addEventListener("click", (e) => { if (e.detail === 0) focusOn(t, it); });
+    t.addEventListener("click", (e) => { if (e.detail === 0) dive(it); });
     globe.appendChild(t);
     return { node: t, ...s };
   });
@@ -58,7 +58,7 @@
   let R = 300;
   function layout() {
     const w = stage.clientWidth, h = stage.clientHeight;
-    R = Math.round(clamp(Math.min(w * 0.3, h * 0.36), 140, 360));
+    R = Math.round(clamp(Math.min(w * 0.3, h * 0.34), 140, 350));
     const bandH = R * ((21 * Math.PI) / 180) * 0.9;
     tiles.forEach((t) => {
       const tw = ((2 * Math.PI * R * Math.cos((t.lat * Math.PI) / 180)) / t.n) * 0.9;
@@ -69,7 +69,7 @@
   }
 
   // slow spin that follows the cursor: right of centre turns it right, left turns it left, faster towards the edge; drag still works
-  let spin = 0, tilt = -12, vx = 0.012, vy = 0, drag = null, dragged = false, focused = null, leanX = 0, leanY = 0;
+  let spin = 0, tilt = -12, vx = 0.012, vy = 0, drag = null, dragged = false, leanX = 0, leanY = 0;
   stage.addEventListener("pointermove", (e) => {
     if (e.pointerType === "touch") return;
     const r = stage.getBoundingClientRect();
@@ -78,7 +78,7 @@
   });
   stage.addEventListener("pointerleave", () => { leanX = 0; leanY = 0; });
   stage.addEventListener("pointerdown", (e) => {
-    if (focused || e.target.closest("a, .focus")) return;
+    if (diving || e.target.closest("a")) return;
     drag = { x: e.clientX, y: e.clientY, tile: e.target.closest(".tile") }; dragged = false;
   });
   addEventListener("pointermove", (e) => {
@@ -91,14 +91,49 @@
     drag.x = e.clientX; drag.y = e.clientY;
   }, { passive: true });
   addEventListener("pointerup", () => {
-    if (drag && !dragged && drag.tile) focusOn(drag.tile, drag.tile._it);
+    if (drag && !dragged) diveFromPoint(drag.x, drag.y, drag.tile);
     drag = null; dragged = false;
   });
+  // tap the globe: the camera flies into it, then the screen opens on the work (the tapped brand's row, or the start of Social)
+  const curtain = $("#curtain");
+  let diving = false;
+  function dive(it) {
+    if (diving) return;
+    diving = true;
+    tip.classList.remove("show");
+    const target = it
+      ? host.querySelector(`.row[data-sec="${W.indexOf(it.sec)}"][data-b="${it.sec.brands.indexOf(it.b)}"]`)
+      : $("#social");
+    const land = () => {
+      // layout position, ignoring the tipped-back starting transform of rows not yet scrolled in
+      let top = 0;
+      for (let el = target; el; el = el.offsetParent) top += el.offsetTop;
+      top -= it ? 40 : 0;
+      scrollTo({ top, behavior: "instant" });
+      target.classList.remove("arrive"); void target.offsetWidth; target.classList.add("arrive");
+      if (it) target.classList.add("in-view");
+      curtain.classList.remove("on");
+      stage.classList.remove("is-diving");
+      diving = false;
+    };
+    if (reduce) return land();
+    stage.classList.add("is-diving");
+    vx = 0.5; // the globe whips round as you fall into it
+    curtain.classList.add("on");
+    setTimeout(land, 950);
+  }
+  function diveFromPoint(x, y, tile) {
+    // only presses on the sphere itself count, not the empty space around it
+    const r = stage.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    if (tile || Math.hypot(x - cx, y - cy) < R * 1.05) dive(tile ? tile._it : null);
+  }
+
   let last = performance.now();
   function frame(now) {
     const dt = Math.min(64, now - last); last = now;
-    if (home.getBoundingClientRect().bottom > 0 && !focused) {
-      if (!drag) {
+    if (home.getBoundingClientRect().bottom > 0) {
+      if (diving) vx *= 1.02;
+      else if (!drag) {
         const want = reduce ? 0 : Math.abs(leanX) < 0.12 ? 0.012 : 0.012 * Math.sign(leanX) + leanX * 0.07;
         vx += (want - vx) * 0.04; vy *= 0.94;
         spin += vx * dt; tilt = clamp(tilt + vy * dt, -40, 40);
@@ -112,32 +147,11 @@
   layout();
   requestAnimationFrame(frame);
 
-  // click a tile: the globe pushes in and the picture comes forward, with a pill to open the work
-  const focus = $("#focus"), focusImg = $("#focusImg");
-  function focusOn(t, it) {
-    focused = it;
-    tip.classList.remove("show");
-    const r = t.getBoundingClientRect();
-    focusImg.src = it.src;
-    $("#focusName").textContent = it.b.name;
-    focus.hidden = false;
-    const box = focusImg.getBoundingClientRect();
-    const dx = r.left + r.width / 2 - (box.left + box.width / 2), dy = r.top + r.height / 2 - (box.top + box.height / 2);
-    focusImg.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${r.width / box.width})` }, { transform: "none" }], { duration: reduce ? 0 : 650, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" });
-    stage.classList.add("is-focused");
-  }
-  function unfocus() {
-    if (!focused) return;
-    focused = null; focus.hidden = true; stage.classList.remove("is-focused");
-  }
-  $("#focusClose").addEventListener("click", unfocus);
-  $("#focusOpen").addEventListener("click", () => { const it = focused; unfocus(); openCase(it.b, it.sec, it.doc); });
-  focus.addEventListener("click", (e) => { if (e.target === focus) unfocus(); });
-  addEventListener("keydown", (e) => { if (e.key === "Escape") unfocus(); });
 
   const header = $("#header");
   const onScroll = () => header.classList.toggle("past-home", home.getBoundingClientRect().bottom < 120);
   addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("scroll", () => tip.classList.remove("show"), { passive: true }); // the globe label never lingers over the page
   addEventListener("load", onScroll);
   onScroll();
 
@@ -199,17 +213,23 @@
       return `<span class="row__site"><span class="shot__bar" aria-hidden="true"><i></i><i></i><i></i><span>${esc(bare(b.url))}</span></span>
         <img src="../assets/web/${b.shots[0][0]}" alt="" loading="lazy"></span>`;
     }
-    const lg = [].concat(b.logo || [])[0];
-    const logoChip = lg ? `<span class="row__logo" style="--logo-bg:${b.logoBg || "#fff"}"><img src="${logo(lg)}" alt=""></span>` : "";
     if (sec.id === "social") {
       // every post with its views, in a strip that slides sideways as the page scrolls
-      return `<span class="row__track">${b.photos.map((p, n) => `<span class="row__post"><img src="${photo(b.id, n)}" alt="" loading="lazy">${p[0] ? `<span class="row__views"><span><b>${esc(p[0])}</b> Views</span>${p[1] ? `<i>${esc(p[1])}</i>` : ""}</span>` : ""}</span>`).join("")}</span>${logoChip}`;
+      return `<span class="row__track">${b.photos.map((p, n) => `<span class="row__post"><img src="${photo(b.id, n)}" alt="" loading="lazy">${p[0] ? `<span class="row__views"><span><b>${esc(p[0])}</b> Views</span>${p[1] ? `<i>${esc(p[1])}</i>` : ""}</span>` : ""}</span>`).join("")}</span>`;
     }
     const pics = b.files ? b.files.slice(0, 3).map((f) => file(f[0])) : b.photos.slice(0, 3).map((_, n) => photo(b.id, n));
     const order = pics.length === 3 ? [pics[1], pics[0], pics[2]] : pics; // the first picture sits in the middle, on top
     const ks = pics.length === 3 ? [-1, 0, 1] : pics.length === 2 ? [-0.5, 0.5] : [0];
-    return `${order.map((src, i) => `<img class="row__pic${b.files ? " row__pic--doc" : ""}" style="--k:${ks[i]}" src="${src}" alt="" loading="lazy">`).join("")}
-      ${logoChip}`;
+    return `${order.map((src, i) => `<img class="row__pic${b.files ? " row__pic--doc" : ""}" style="--k:${ks[i]}" src="${src}" alt="" loading="lazy">`).join("")}`;
+  }
+  // every logo sits in the same tile, trimmed of its own margins and sized by area so wide and tall marks weigh the same
+  const MARKS = { "chanakya.png": 0.791, "dlfemporio.png": 0.966, "advaya.png": 5.354, "hyatt.png": 0.739, "diva.png": 2.372, "sobisco.png": 1.547, "anytyme.png": 1.518, "sisplay.png": 1.445, "ama.png": 1.421, "azzea.jpg": 2.671, "hamoni.png": 1.978, "savage-ink.png": 2.381, "dearself.svg": 5.128, "almostgods-ink.png": 9.209, "eitherand-ink.png": 3.021 };
+  function markHTML(b) {
+    const f = [].concat(b.logo || [])[0], ar = MARKS[f];
+    if (!ar) return "";
+    let w = Math.sqrt(2900 * ar), h = w / ar;
+    const k = Math.min(1, 100 / w, 50 / h); w *= k; h *= k;
+    return `<span class="row__mark" style="--logo-bg:${b.logoBg || "#fff"}"><img src="${logo("mark/" + f.replace(/\.(jpg|svg)$/, ".png"))}" alt="${esc(b.name)} logo" width="${Math.round(w)}" height="${Math.round(h)}"></span>`;
   }
   function rowHTML(b, si, bi, sec) {
     const story = b.text || b.challenge;
@@ -217,7 +237,10 @@
     return `<article class="row" data-sec="${si}" data-b="${bi}">
       <button class="row__media${b.shots ? " row__media--web" : ""}" type="button" style="--panel:${b.files ? b.logoBg || "var(--deep)" : "var(--deep)"}" aria-label="${esc(b.name)}: open the work">${mediaHTML(b, sec)}</button>
       <div class="row__text">
-        <p class="row__n" aria-hidden="true">${pad2(bi)}.</p>
+        <div class="row__top">
+          <p class="row__n" aria-hidden="true">${pad2(bi)}.</p>
+          ${markHTML(b)}
+        </div>
         <h3 class="row__name h3">${esc(b.name)}</h3>
         <p class="row__cat label">${esc(b.cat)}</p>
         <p class="row__story">${esc(story)}</p>
@@ -271,6 +294,25 @@
     r.querySelector(".row__open").addEventListener("click", () => openCase(b, sec));
     r.querySelector(".row__more")?.addEventListener("click", () => openCase(b, sec, true));
   });
+
+  /* ---------- 3D: blocks tip up as they scroll in, pictures lean toward the cursor ---------- */
+  if (!reduce && "IntersectionObserver" in window) {
+    document.documentElement.classList.add("js3d");
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add("in-view"); io.unobserve(e.target); }
+    }), { rootMargin: "0px 0px -12% 0px" });
+    const watch = () => document.querySelectorAll(".row, .sec__head, .stats > div").forEach((el) => io.observe(el));
+    setTimeout(watch); // after the about figures below are drawn
+    host.querySelectorAll(".row__media").forEach((m) => {
+      m.addEventListener("pointermove", (e) => {
+        if (e.pointerType === "touch") return;
+        const r = m.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        m.style.setProperty("--ry", `${(x - 0.5) * 12}deg`); m.style.setProperty("--rx", `${(0.5 - y) * 10}deg`);
+        m.style.setProperty("--gx", `${x * 100}%`); m.style.setProperty("--gy", `${y * 100}%`);
+      });
+      m.addEventListener("pointerleave", () => { m.style.setProperty("--rx", "0deg"); m.style.setProperty("--ry", "0deg"); });
+    });
+  }
 
   /* ---------- about + career ---------- */
   $("#stats").innerHTML = (window.STATS || D.stats).map((s) => `<div><dt>${esc(s.value)}</dt><dd>${esc(s.label)}</dd>${s.note ? `<p class="stats__note">${esc(s.note)}</p>` : ""}</div>`).join("");
