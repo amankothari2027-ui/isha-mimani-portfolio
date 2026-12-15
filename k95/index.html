@@ -8,10 +8,10 @@
   <meta property="og:title" content="Isha Mimani | Brand Strategy" />
   <meta property="og:description" content="Giving brands the story they deserve. Social media, branding and websites for The Chanakya, DLF Emporio, Hyatt Regency Jaipur, Almost Gods and more." />
   <meta property="og:image" content="../assets/brand/hyatt-1.jpg" />
-  <meta name="theme-color" content="#dcd0ff" />
+  <meta name="theme-color" content="#3d0716" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Geist:wght@200..600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -27,19 +27,25 @@
   </header>
 
   <main id="top">
-    <!-- 3D FIELD -->
-    <section class="home" id="home" aria-label="Social media work">
+    <!-- GLOBE: her work tiled over a turning sphere, text in the four corners -->
+    <section class="home" id="home" aria-label="Isha Mimani, selected work">
       <div class="home__stage" id="stage">
-        <div class="home__space"><div class="field" id="field"></div></div>
-        <div class="home__title" id="title">
-          <h1 class="sr">Isha Mimani, Senior Brand Consultant: giving brands the story they deserve</h1>
-          <p class="home__name" aria-hidden="true">Isha<br />Mimani</p>
-          <p class="home__line tagline" aria-hidden="true">Giving Brands The Story They Deserve</p>
+        <div class="globe__space"><div class="globe" id="globe"></div></div>
+        <div class="corner corner--tl">
+          <h1 class="home__name">Isha<br />Mimani</h1>
+          <p class="corner__sub">Senior Brand Consultant · New Delhi</p>
         </div>
-        <div class="home__bar">
-          <span>Senior Brand Consultant</span>
-          <a class="link" href="#social">See The Work ↓</a>
-          <span>New Delhi</span>
+        <p class="corner corner--tr">Brand strategy, social media, identity and websites for luxury, hospitality, fashion and FMCG brands.</p>
+        <p class="corner corner--bl">Move your cursor left or right to turn the globe. Choose any picture to look closer, then open the work behind it.</p>
+        <p class="corner corner--br home__line">Giving Brands<br />The Story They Deserve</p>
+        <a class="pill" href="#social">See The Work ↓</a>
+        <div class="focus" id="focus" hidden>
+          <img class="focus__img" id="focusImg" alt="" />
+          <div class="pill focus__bar">
+            <button type="button" class="focus__close" id="focusClose" aria-label="Back to the globe">✕</button>
+            <span id="focusName"></span>
+            <button type="button" class="focus__open" id="focusOpen">See The Work →</button>
+          </div>
         </div>
       </div>
     </section>
@@ -80,6 +86,7 @@
       <a class="roll" href="#top">Back To Top</a>
     </div>
     <p class="footer__note">Logos and imagery belong to the respective brands and are shown from their official websites and public profiles.</p>
+    <p class="footer__big" aria-hidden="true"><span>Isha Mimani</span></p>
   </footer>
 
   <!-- case study -->

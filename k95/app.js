@@ -5,88 +5,143 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const photo = (id, n) => `../assets/brand/${id}-${n}.jpg`;
   const logo = (f) => `../assets/logos/${f}`;
+  const file = (f) => `../assets/collateral/${f}`;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const canHover = matchMedia("(hover: hover)").matches;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const social = W.find((s) => s.id === "social").brands;
 
   document.querySelectorAll(".year").forEach((n) => (n.textContent = new Date().getFullYear()));
   $("#summary").textContent = D.person.summary;
 
-  /* ---------- 3D field of social posts ---------- */
-  const stage = $("#stage"), field = $("#field"), home = $("#home"), tip = $("#tip"), title = $("#title");
-  const tiles = [];
-  social.forEach((b, bi) => {
-    for (let n = 0; n < Math.min(3, b.photos.length); n++) {
-      const t = document.createElement("button");
-      t.type = "button"; t.className = "tile";
-      t.setAttribute("aria-label", `${b.name}: open`);
-      t.innerHTML = `<img src="${photo(b.id, n)}" alt="" draggable="false" loading="${bi < 5 ? "eager" : "lazy"}">`;
-      t.addEventListener("click", () => openCase(b, W[0]));
-      t.addEventListener("pointerenter", () => { tip.textContent = `${b.name} · ${b.cat}`; tip.classList.add("show"); });
-      t.addEventListener("pointerleave", () => tip.classList.remove("show"));
-      field.appendChild(t);
-      tiles.push({ node: t, brand: bi, k: tiles.length, s: [1, 0.88, 1.12][tiles.length % 3] });
-    }
+  /* ---------- the globe: social posts and brand collateral tiled over a turning sphere ---------- */
+  const stage = $("#stage"), globe = $("#globe"), home = $("#home"), tip = $("#tip");
+  const HOME_SKIP = ["sobisco", "anytyme", "sisplay"]; // kept in the work grid, left out of the globe
+  const branding = W.find((s) => s.id === "branding");
+  // collateral that still reads when cropped to a full tile (no white-ground pieces)
+  const HOME_FILES = ["hamoni-tote", "dearself-outer-box", "painkiller-coaster", "hamoni-takeaway-bag", "savage-not-sorry", "dearself-pouch", "painkiller-menu", "hamoni-pizza-box", "dearself-logo", "dearself-card-set", "dearself-cards"];
+  const posts = [], extras = [];
+  social.filter((b) => !HOME_SKIP.includes(b.id)).forEach((b) => {
+    b.photos.forEach((_, n) => posts.push({ src: photo(b.id, n), b, sec: W[0] }));
   });
-  const N = tiles.length;
-  let SW = 0, SH = 0, R = 0, TW = 0, TH = 0;
+  HOME_FILES.forEach((name) => {
+    const b = branding.brands.find((x) => (x.files || []).some((f) => f[0].startsWith(name + ".")));
+    if (b) extras.push({ src: file(b.files.find((f) => f[0].startsWith(name + "."))[0]), b, sec: branding, doc: true });
+  });
+  // spread the collateral evenly between the posts
+  const items = [], step = Math.round(posts.length / Math.max(1, extras.length));
+  posts.forEach((p, i) => { items.push(p); if (extras.length && (i + 1) % step === 0) items.push(extras.shift()); });
+  items.push(...extras);
+
+  // bands of latitude; each band holds tiles in proportion to its circumference
+  const BANDS = [-64, -42, -21, 0, 21, 42, 64], PER_EQ = 14;
+  const slots = [];
+  BANDS.forEach((lat, bi) => {
+    const n = Math.max(5, Math.round(PER_EQ * Math.cos((lat * Math.PI) / 180)));
+    for (let i = 0; i < n; i++) slots.push({ lat, lon: (360 / n) * i + bi * 11, n });
+  });
+  const tiles = slots.map((s, k) => {
+    const it = items[k % items.length];
+    const t = document.createElement("button");
+    t.type = "button"; t.className = "tile";
+    if (it.doc) t.style.background = it.b.logoBg || "#000"; // cut-outs sit on the brand colour, never white
+    t.setAttribute("aria-label", `${it.b.name}: look closer`);
+    t.innerHTML = `<img src="${it.src}" alt="" draggable="false" loading="${k < 30 ? "eager" : "lazy"}">`;
+    t.addEventListener("pointerenter", () => { tip.textContent = `${it.b.name} · ${it.b.cat}`; tip.classList.add("show"); });
+    t.addEventListener("pointerleave", () => tip.classList.remove("show"));
+    t._it = it;
+    // keyboard only: a mouse or touch press is resolved on pointerup, because the globe keeps turning under the pointer
+    t.addEventListener("click", (e) => { if (e.detail === 0) focusOn(t, it); });
+    globe.appendChild(t);
+    return { node: t, ...s };
+  });
+
+  let R = 300;
   function layout() {
-    SW = stage.clientWidth; SH = stage.clientHeight;
-    R = clamp(SW * 0.42, 220, 640);
-    TW = title.offsetWidth / 2; TH = title.offsetHeight / 2;
-    const base = clamp(SW * 0.07, 60, 120);
-    tiles.forEach((t) => { t.w = base * t.s; t.h = t.w * 1.25; t.node.style.width = t.w + "px"; t.node.style.height = t.h + "px"; });
+    const w = stage.clientWidth, h = stage.clientHeight;
+    R = Math.round(clamp(Math.min(w * 0.3, h * 0.36), 140, 360));
+    const bandH = R * ((21 * Math.PI) / 180) * 0.9;
+    tiles.forEach((t) => {
+      const tw = ((2 * Math.PI * R * Math.cos((t.lat * Math.PI) / 180)) / t.n) * 0.9;
+      t.node.style.width = `${tw}px`; t.node.style.height = `${bandH}px`;
+      t.node.style.margin = `${-bandH / 2}px 0 0 ${-tw / 2}px`;
+      t.node.style.transform = `rotateY(${t.lon}deg) rotateX(${t.lat}deg) translateZ(${R}px)`;
+    });
   }
-  let auto = 0, mx = 0, my = 0, tmx = 0, tmy = 0;
-  const PER = 10, RINGS = Math.ceil(N / PER);
-  function positions(t, rot) {
-    const j = Math.floor(t.k / PER), i = t.k % PER;
-    const a = (i / PER) * Math.PI * 2 + j * 0.31 + rot;
-    return { x: Math.sin(a) * R, y: (j - (RINGS - 1) / 2) * SH * 0.26, z: Math.cos(a) * R - R * 0.35, a };
-  }
-  const progress = () => { const r = home.getBoundingClientRect(); return clamp(-r.top / Math.max(1, home.offsetHeight - innerHeight), 0, 1); };
+
+  // slow spin that follows the cursor: right of centre turns it right, left turns it left, faster towards the edge; drag still works
+  let spin = 0, tilt = -12, vx = 0.012, vy = 0, drag = null, dragged = false, focused = null, leanX = 0, leanY = 0;
+  stage.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch") return;
+    const r = stage.getBoundingClientRect();
+    leanX = clamp(((e.clientX - r.left) / r.width - 0.5) * 2, -1, 1);
+    leanY = clamp(((e.clientY - r.top) / r.height - 0.5) * 2, -1, 1);
+  });
+  stage.addEventListener("pointerleave", () => { leanX = 0; leanY = 0; });
+  stage.addEventListener("pointerdown", (e) => {
+    if (focused || e.target.closest("a, .focus")) return;
+    drag = { x: e.clientX, y: e.clientY, tile: e.target.closest(".tile") }; dragged = false;
+  });
+  addEventListener("pointermove", (e) => {
+    tip.style.transform = `translate(${e.clientX + 16}px, ${e.clientY + 16}px)`;
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 4) dragged = true;
+    vx = dx * 0.006; vy = -dy * 0.006;
+    spin += dx * 0.25; tilt = clamp(tilt - dy * 0.2, -40, 40);
+    drag.x = e.clientX; drag.y = e.clientY;
+  }, { passive: true });
+  addEventListener("pointerup", () => {
+    if (drag && !dragged && drag.tile) focusOn(drag.tile, drag.tile._it);
+    drag = null; dragged = false;
+  });
   let last = performance.now();
   function frame(now) {
     const dt = Math.min(64, now - last); last = now;
-    if (home.getBoundingClientRect().bottom > 0) {
-      const p = progress();
-      if (!reduce) auto += dt * 0.00008;
-      mx += (tmx - mx) * 0.06; my += (tmy - my) * 0.06;
-      const rot = auto + p * Math.PI * 1.6, push = p * R * 0.9;
-      field.style.transform = `translateZ(${push}px) rotateX(${-6 + my * 6}deg) rotateY(${mx * 8}deg)`;
-      const open = clamp(p / 0.2, 0, 1); // the title leaves as you scroll, then photos may cross the centre
-      title.style.opacity = 1 - open;
-      tiles.forEach((t) => {
-        const q = positions(t, rot), z = q.z + push, zoom = 1100 / Math.max(1, 1100 - z);
-        // keep photos clear of the name: fade any that would touch it
-        const gap = Math.max(Math.abs(q.x) * zoom - (t.w * zoom) / 2 - TW, Math.abs(q.y) * zoom - (t.h * zoom) / 2 - TH);
-        const show = Math.max(open, clamp((gap - 10) / 50, 0, 1));
-        t.node.style.visibility = z > 760 || show < 0.02 ? "hidden" : "visible";
-        t.node.style.opacity = show;
-        t.node.style.transform = `translate3d(${q.x - t.w / 2}px, ${q.y - t.h / 2}px, ${q.z}px) rotateY(${Math.sin(q.a) * 22}deg)`;
-      });
+    if (home.getBoundingClientRect().bottom > 0 && !focused) {
+      if (!drag) {
+        const want = reduce ? 0 : Math.abs(leanX) < 0.12 ? 0.012 : 0.012 * Math.sign(leanX) + leanX * 0.07;
+        vx += (want - vx) * 0.04; vy *= 0.94;
+        spin += vx * dt; tilt = clamp(tilt + vy * dt, -40, 40);
+        tilt += (-12 + leanY * 16 - tilt) * 0.03;
+      }
+      globe.style.transform = `rotateX(${tilt}deg) rotateY(${spin}deg)`;
     }
     requestAnimationFrame(frame);
   }
   addEventListener("resize", layout);
   layout();
-  document.fonts?.ready.then(layout);
   requestAnimationFrame(frame);
-  stage.addEventListener("pointermove", (e) => { tmx = (e.clientX / innerWidth - 0.5) * 2; tmy = (e.clientY / innerHeight - 0.5) * 2; });
-  addEventListener("pointermove", (e) => {
-    tip.style.transform = `translate(${e.clientX + 16}px, ${e.clientY + 16}px)`;
-  }, { passive: true });
+
+  // click a tile: the globe pushes in and the picture comes forward, with a pill to open the work
+  const focus = $("#focus"), focusImg = $("#focusImg");
+  function focusOn(t, it) {
+    focused = it;
+    tip.classList.remove("show");
+    const r = t.getBoundingClientRect();
+    focusImg.src = it.src;
+    $("#focusName").textContent = it.b.name;
+    focus.hidden = false;
+    const box = focusImg.getBoundingClientRect();
+    const dx = r.left + r.width / 2 - (box.left + box.width / 2), dy = r.top + r.height / 2 - (box.top + box.height / 2);
+    focusImg.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${r.width / box.width})` }, { transform: "none" }], { duration: reduce ? 0 : 650, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" });
+    stage.classList.add("is-focused");
+  }
+  function unfocus() {
+    if (!focused) return;
+    focused = null; focus.hidden = true; stage.classList.remove("is-focused");
+  }
+  $("#focusClose").addEventListener("click", unfocus);
+  $("#focusOpen").addEventListener("click", () => { const it = focused; unfocus(); openCase(it.b, it.sec, it.doc); });
+  focus.addEventListener("click", (e) => { if (e.target === focus) unfocus(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") unfocus(); });
+
   const header = $("#header");
   const onScroll = () => header.classList.toggle("past-home", home.getBoundingClientRect().bottom < 120);
   addEventListener("scroll", onScroll, { passive: true });
   addEventListener("load", onScroll);
   onScroll();
 
-  /* ---------- the four sections: cards that flip and play ---------- */
-  const art = (b) => b.logo
-    ? `<span class="cover" style="--logo-bg:${b.logoBg || "#fff"};--pad:${b.logoPad || 0}%">${[].concat(b.logo).map((f) => `<img class="cover__logo" src="${logo(f)}" alt="${esc(b.name)} logo" loading="lazy">`).join("")}</span>`
-    : `<span class="cover__type">${esc(b.name)}</span>`;
+  /* ---------- the work sections: numbered rows ---------- */
   const igURL = (h) => `https://www.instagram.com/${h}/`;
   const igLinks = (b, cls) => (b.handles || []).length
     ? `<p class="${cls}">${b.handles.map((h) => `<a class="link" href="${igURL(h)}" target="_blank" rel="noopener">@${esc(h)}</a>`).join(" ")}</p>`
@@ -94,43 +149,12 @@
 
   // "338K Views · Messika", or whichever half is known
   const caption = ([views, name] = []) => [views && `${views} Views`, name].filter(Boolean).join(" · ");
-  function artHTML(b, slides) {
-    const s = slides && b.photos
-      ? `<div class="slides" aria-hidden="true"><div class="bars">${"<span><i></i></span>".repeat(b.photos.length)}</div>${b.photos.map(() => "<img alt=\"\">").join("")}<span class="views"></span></div>`
-      : "";
-    return `${art(b)}${s}`;
-  }
 
   // website brands list their steps as the points
   const ptsHTML = (b) => (b.points ? b.points.map(esc) : b.steps.map(([t, x]) => `<b class="label">${esc(t)}:</b> ${esc(x)}`)).map((p) => `<li>${p}</li>`).join("");
 
-  function cardHTML(b, si, bi, sec) {
-    return `<article class="card" data-sec="${si}" data-b="${bi}">
-      <div class="card__in">
-        <div class="card__face card__front">
-          <button class="card__art" type="button" aria-label="${esc(b.name)}: open the work">${artHTML(b, sec.id === "social")}</button>
-          <h3 class="card__name h3">${esc(b.name)}</h3>
-          <div class="card__foot">
-            ${igLinks(b, "card__ig")}
-            ${b.events ? `<button class="card__more" type="button">Events Managed <span aria-hidden="true">→</span></button>` : b.files ? `<button class="card__more" type="button">Collateral Folder <span aria-hidden="true">→</span></button>` : b.shots ? `<button class="card__more" type="button">Website And Strategy <span aria-hidden="true">→</span></button>` : ""}
-            <button class="card__flip" type="button" aria-expanded="false">What I Did <span aria-hidden="true">↻</span></button>
-          </div>
-        </div>
-        <div class="card__face card__back" inert>
-          <h3 class="h3">${esc(b.name)}</h3>
-          <ul class="card__pts">${ptsHTML(b)}</ul>
-          <div class="card__acts">
-            <button class="card__open btn" type="button">See The Work</button>
-            <button class="card__flip" type="button" aria-expanded="true">Back <span aria-hidden="true">↺</span></button>
-          </div>
-        </div>
-      </div>
-    </article>`;
-  }
-
   /* what a brand's pop-up holds: its story, then its collateral folder or its website */
   const bare = (u) => u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
-  const file = (f) => `../assets/collateral/${f}`;
   const colsHTML = (a, b) => `<div class="case__cols"><div>${a}</div><div>${b}</div></div>`;
 
   function siteHTML(b) {
@@ -144,7 +168,7 @@
   }
 
   const eventsHTML = (b) => `<div class="case__events" id="caseEvents">
-      <div class="events__head"><h3 class="h3">Events Managed</h3><p>${esc(b.eventsText)}</p></div>
+      <div class="events__head"><h3 class="label">Events Managed</h3><p>${esc(b.eventsText)}</p></div>
       <ul class="events">${b.events.map(([name, when, text]) => `<li><h4 class="label">${esc(name)}</h4><p class="events__when">${esc(when)}</p><p>${esc(text)}</p></li>`).join("")}</ul>
     </div>`;
 
@@ -159,13 +183,52 @@
           <span class="folder__front"><span class="h3">${esc(b.name)}</span><span>${b.files.length} Files</span></span>
         </span>
         <span class="folder__text">
-          <span class="h3">Brand Collateral Folder</span>
+          <span class="label">Brand Collateral Folder</span>
           <span>${esc(b.files.map((f) => f[1].replace(",", "")).join(", "))}.</span>
           <span class="btn">Open The Folder</span>
         </span>
       </button>
       <div id="caseFiles" hidden>${groups.map((g) => `${g ? `<h3 class="label">${esc(g)}</h3>` : ""}<ul>${b.files.map((f, n) => f[2] !== g ? "" : `<li><button type="button" data-n="${n}"><img src="${file(f[0])}" alt=""><span>${esc(f[1])}</span></button></li>`).join("")}</ul>`).join("")}</div>
     </div>`;
+  }
+
+  /* numbered rows, after the "How We Work" list on the Dark Portfolio reference: picture one side, 01. and the story the other */
+  const pad2 = (n) => String(n + 1).padStart(2, "0");
+  function mediaHTML(b, sec) {
+    if (b.shots) {
+      return `<span class="row__site"><span class="shot__bar" aria-hidden="true"><i></i><i></i><i></i><span>${esc(bare(b.url))}</span></span>
+        <img src="../assets/web/${b.shots[0][0]}" alt="" loading="lazy"></span>`;
+    }
+    const lg = [].concat(b.logo || [])[0];
+    const logoChip = lg ? `<span class="row__logo" style="--logo-bg:${b.logoBg || "#fff"}"><img src="${logo(lg)}" alt=""></span>` : "";
+    if (sec.id === "social") {
+      // every post with its views, in a strip that slides sideways as the page scrolls
+      return `<span class="row__track">${b.photos.map((p, n) => `<span class="row__post"><img src="${photo(b.id, n)}" alt="" loading="lazy">${p[0] ? `<span class="row__views"><span><b>${esc(p[0])}</b> Views</span>${p[1] ? `<i>${esc(p[1])}</i>` : ""}</span>` : ""}</span>`).join("")}</span>${logoChip}`;
+    }
+    const pics = b.files ? b.files.slice(0, 3).map((f) => file(f[0])) : b.photos.slice(0, 3).map((_, n) => photo(b.id, n));
+    const order = pics.length === 3 ? [pics[1], pics[0], pics[2]] : pics; // the first picture sits in the middle, on top
+    const ks = pics.length === 3 ? [-1, 0, 1] : pics.length === 2 ? [-0.5, 0.5] : [0];
+    return `${order.map((src, i) => `<img class="row__pic${b.files ? " row__pic--doc" : ""}" style="--k:${ks[i]}" src="${src}" alt="" loading="lazy">`).join("")}
+      ${logoChip}`;
+  }
+  function rowHTML(b, si, bi, sec) {
+    const story = b.text || b.challenge;
+    const more = b.events ? "Events Managed" : b.files ? "Collateral Folder" : b.shots ? "Website And Strategy" : "";
+    return `<article class="row" data-sec="${si}" data-b="${bi}">
+      <button class="row__media${b.shots ? " row__media--web" : ""}" type="button" style="--panel:${b.files ? b.logoBg || "var(--deep)" : "var(--deep)"}" aria-label="${esc(b.name)}: open the work">${mediaHTML(b, sec)}</button>
+      <div class="row__text">
+        <p class="row__n" aria-hidden="true">${pad2(bi)}.</p>
+        <h3 class="row__name h3">${esc(b.name)}</h3>
+        <p class="row__cat label">${esc(b.cat)}</p>
+        <p class="row__story">${esc(story)}</p>
+        <div class="row__acts">
+          <button class="btn row__open" type="button">See The Work →</button>
+          ${b.events ? `<button class="link row__more" type="button">${more} →</button>` : ""}
+          ${igLinks(b, "row__ig")}
+          ${b.url ? `<a class="link row__ig" href="${esc(b.url)}" target="_blank" rel="noopener">${esc(bare(b.url))} ↗</a>` : ""}
+        </div>
+      </div>
+    </article>`;
   }
 
   const host = $("#sections");
@@ -179,58 +242,38 @@
         <p class="lead">${esc(sec.intro)}</p>
       </div>
       <ul class="sec__services" aria-label="Services">${sec.services.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
-    const body = `<div class="cards${sec.brands.length === 3 ? " cards--3" : ""}">${sec.brands.map((b, bi) => cardHTML(b, si, bi, sec)).join("")}</div>`;
+    const body = `<div class="rows">${sec.brands.map((b, bi) => rowHTML(b, si, bi, sec)).join("")}</div>`;
     el.innerHTML = head + body;
     host.appendChild(el);
   });
 
-  host.querySelectorAll(".card").forEach((c) => {
-    const sec = W[+c.dataset.sec], b = sec.brands[+c.dataset.b];
-    const front = c.querySelector(".card__front"), back = c.querySelector(".card__back");
-    const flip = (on) => {
-      c.classList.toggle("is-flipped", on);
-      front.inert = on; back.inert = !on;
-      c.querySelectorAll(".card__flip").forEach((x) => x.setAttribute("aria-expanded", String(on)));
-      (on ? back.querySelector(".card__open") : front.querySelector(".card__flip")).focus({ preventScroll: true });
-    };
-    c.querySelectorAll(".card__flip").forEach((x) => x.addEventListener("click", () => flip(!c.classList.contains("is-flipped"))));
-    c.querySelector(".card__art").addEventListener("click", () => openCase(b, sec));
-    c.querySelector(".card__open").addEventListener("click", () => openCase(b, sec));
-    c.querySelector(".card__more")?.addEventListener("click", () => openCase(b, sec, true));
-  });
+  // the social strips follow the page: as a row passes up the screen its posts slide from the first to the last
+  const tracks = [...host.querySelectorAll(".row__track")];
+  let trackTick = 0;
+  const moveTracks = () => {
+    trackTick = 0;
+    tracks.forEach((t) => {
+      const box = t.parentElement.getBoundingClientRect();
+      if (box.bottom < 0 || box.top > innerHeight) return;
+      const p = clamp((innerHeight - box.top) / (innerHeight + box.height), 0, 1);
+      t.style.transform = `translateX(${-p * Math.max(0, t.scrollWidth - box.width)}px)`;
+    });
+  };
+  const queueTracks = () => { if (!trackTick) trackTick = requestAnimationFrame(moveTracks); };
+  addEventListener("scroll", queueTracks, { passive: true });
+  addEventListener("resize", queueTracks);
+  addEventListener("load", queueTracks);
+  queueTracks();
 
-  /* ---------- hover slideshows (stories-style) on the social logos ---------- */
-  const DUR = 1400;
-  host.querySelectorAll("#social .card").forEach((c) => {
-    const b = social[+c.dataset.b], artEl = c.querySelector(".card__art");
-    const imgs = [...c.querySelectorAll(".slides img")], bars = [...c.querySelectorAll(".bars span")], badge = c.querySelector(".views");
-    if (!imgs.length) return;
-    let timer = 0, i = 0;
-    const show = (n) => {
-      i = n % imgs.length;
-      badge.textContent = caption(b.photos[i]);
-      imgs.forEach((im, k) => im.classList.toggle("is-on", k === i));
-      bars.forEach((s, k) => { s.className = k < i ? "done" : ""; });
-      void bars[i].offsetWidth; bars[i].className = "run"; bars[i].style.setProperty("--dur", DUR + "ms");
-    };
-    const play = () => {
-      if (timer || c.classList.contains("is-flipped")) return;
-      imgs.forEach((im, k) => { if (!im.src) im.src = photo(b.id, k); });
-      c.classList.add("is-playing");
-      show(0);
-      timer = setInterval(() => show(i + 1), reduce ? DUR * 2 : DUR);
-    };
-    const stop = () => { clearInterval(timer); timer = 0; c.classList.remove("is-playing"); bars.forEach((s) => (s.className = "")); };
-    if (canHover) {
-      artEl.addEventListener("pointerenter", play); artEl.addEventListener("pointerleave", stop);
-      artEl.addEventListener("focus", play); artEl.addEventListener("blur", stop);
-    } else {
-      new IntersectionObserver(([e]) => (e.isIntersecting ? play() : stop()), { threshold: 0.75 }).observe(artEl);
-    }
+  host.querySelectorAll(".row").forEach((r) => {
+    const sec = W[+r.dataset.sec], b = sec.brands[+r.dataset.b];
+    r.querySelector(".row__media").addEventListener("click", () => openCase(b, sec));
+    r.querySelector(".row__open").addEventListener("click", () => openCase(b, sec));
+    r.querySelector(".row__more")?.addEventListener("click", () => openCase(b, sec, true));
   });
 
   /* ---------- about + career ---------- */
-  $("#stats").innerHTML = D.stats.map((s) => `<div><dt>${esc(s.value)}</dt><dd>${esc(s.label)}</dd></div>`).join("");
+  $("#stats").innerHTML = (window.STATS || D.stats).map((s) => `<div><dt>${esc(s.value)}</dt><dd>${esc(s.label)}</dd>${s.note ? `<p class="stats__note">${esc(s.note)}</p>` : ""}</div>`).join("");
   const list = $("#teamList"), detail = $("#teamDetail");
   D.experience.forEach((x, i) => {
     const li = document.createElement("li"), b = document.createElement("button");

@@ -17,7 +17,7 @@ window.WORK = [
       "Strategy, content calendars, shoots and advertising for brands across hospitality, luxury retail, fashion, FMCG and education.",
     services: ["Social media management", "Strategy", "Campaign planning", "Seasonal & occasion content", "Shoot planning", "Performance marketing", "Event coverage"],
     brands: [
-      { id: "chanakya", handles: ["the.chanakya"], tag: "Quiet luxury, consistently told.", name: "The Chanakya", cat: "Luxury retail · New Delhi", logo: "chanakya.png", logoPad: 27, eventsText, photos: [["338K","Messika"],["252K","Tiffany & Co."],["206K","Van Cleef & Arpels Boutique"],["202K","Festive Gifting"],["201K","An Afternoon With Van Cleef & Arpels"],["168K","Golden Goose Co-Creation"]],
+      { id: "chanakya", handles: ["the.chanakya"], tag: "Quiet luxury, consistently told.", name: "The Chanakya", cat: "Luxury retail · New Delhi", logo: "chanakya.png", logoPad: 17, eventsText, photos: [["338K","Messika"],["252K","Tiffany & Co."],["206K","Van Cleef & Arpels Boutique"],["202K","Festive Gifting"],["201K","An Afternoon With Van Cleef & Arpels"],["168K","Golden Goose Co-Creation"]],
         text: "The Chanakya is one of Delhi's most established luxury destinations, and its audience expects a level of restraint that matches the space. I developed a refined, editorial voice for the brand and ensured that every campaign, from festive moments to new store launches, remained consistent with that positioning.",
         points: [
           "Managed the page end to end, keeping a quiet, editorial luxury voice across every post.",
@@ -123,7 +123,7 @@ window.WORK = [
           ["hamoni-tote.webp", "Tote Bag"],
           ["hamoni-pizza-box.webp", "Pizza Box"],
           ["hamoni-stickers.webp", "Stickers And Labels"]] },
-      { id: "savage", handles: ["savagesandwichshop","painkiller.del"], tag: "Two identities, one address.", name: "Savage × Painkiller", cat: "Sandwich shop & bar · Hauz Khas", logo: ["savage.jpg", "painkiller.png"], logoPad: 20, logoBg: "#000",
+      { id: "savage", handles: ["savagesandwichshop","painkiller.del"], tag: "Two identities, one address.", name: "Savage × Painkiller", cat: "Sandwich shop & bar · Hauz Khas", logo: ["savage-ink.png", "painkiller-ink.png"], logoPad: 14, logoBg: "#efe8d6",
         text: "Savage Sandwich Shop and Bar Painkiller share a single address in Hauz Khas, operating as a sandwich shop by day and a bar by night. I developed a distinct identity for each, while ensuring that the two remain visibly connected as part of the same family.",
         points: [
           "Created two distinct identities for one Hauz Khas address, Savage Sandwich Shop by day and Bar Painkiller by night.",
@@ -161,7 +161,7 @@ window.WORK = [
       "Websites planned as a brand strategy first and a store second, so that every page has a clear job in the customer's journey.",
     services: ["Website planning", "Shopify setup", "Product listing", "Navigation & menu", "Landing page"],
     brands: [
-      { id: "almostgods", handles: ["almostgods"], tag: "A store that reflects the brand's world.", name: "Almost Gods", cat: "Streetwear · Website revamp", logo: "almostgods.png", logoPad: 18, logoBg: "#000", url: "https://almostgods.com/",
+      { id: "almostgods", handles: ["almostgods"], tag: "A store that reflects the brand's world.", name: "Almost Gods", cat: "Streetwear · Website revamp", logo: "almostgods-ink.png", logoPad: 10, logoBg: "#fff", url: "https://almostgods.com/",
         shots: [["ag-home.jpg", "Landing page"], ["ag-all.jpg", "Product listing"], ["ag-stores.jpg", "Store locations"]],
         challenge: "Almost Gods has a distinctive world rooted in myth and ritual, which the previous online store did not fully reflect. The revamp had to bring that world forward without making the store harder to shop.",
         strategy: "Lead with the world, then make shopping simple. The landing page sets the mood of the season through full-screen imagery before it asks for a purchase. The menu then separates two kinds of visitor: those ready to shop go to Men, Women or Gifting, while those who want to know the brand go to Explore, where its story, stores and projects sit together.",
@@ -181,7 +181,7 @@ window.WORK = [
           ["Product listing", "Grouped products as For Her, For Him, For Them and Aftercare."],
           ["Content", "Gave articles, expert voices and the brand's story a clear place in the journey."],
           ["Consistency", "Aligned the website with the social page so both feel like one brand."]] },
-      { id: "eitherand", handles: ["either.and"], tag: "A website built from the ground up.", name: "Either And", cat: "Handbags · New website", logo: "eitherand.png", logoBg: "#181818", url: "https://eitherand.com/",
+      { id: "eitherand", handles: ["either.and"], tag: "A website built from the ground up.", name: "Either And", cat: "Handbags · New website", logo: "eitherand-ink.png", logoPad: 14, logoBg: "#cccccb", url: "https://eitherand.com/",
         shots: [["ea-home.jpg", "Landing page"], ["ea-totes.jpg", "Collection page"], ["ea-product.jpg", "Product page"]],
         challenge: "A new handbag brand needed its first website. It had to explain a specific idea, one bag for every part of a full day, and help a first-time visitor choose quickly.",
         strategy: "Organise the store around how the bag is used. The menu goes straight to Totes, Weekenders and Minis, so visitors start from their own day and not from a catalogue. Two brand pages answer the questions a new customer is likely to ask: Our Story explains why the brand exists, and The Craft explains how the bags are made.",
@@ -193,4 +193,13 @@ window.WORK = [
           ["Launch", "Oversaw the project from the first plan to a live website."]] },
     ],
   },
+];
+
+// About figures for this edition (the shared ../data.js stats are used by the older versions only).
+// Career-wide: views summed from the post counts above (5.1M on 36 posts); brands = the 15 here plus 6 from her resume; 11 events plus 10+ launch campaigns; 9 industries.
+window.STATS = [
+  { value: "20+", label: "Brands built and grown", note: "Luxury retail, hospitality, fashion, FMCG, education and more" },
+  { value: "5M+", label: "Organic views earned", note: "Across the brands I have managed on social" },
+  { value: "20+", label: "Campaigns, launches and events", note: "From festive campaigns to boutique openings and brand showcases" },
+  { value: "8+", label: "Industries served", note: "From luxury and hospitality to FMCG, wellness and sport" },
 ];
