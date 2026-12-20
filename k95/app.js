@@ -21,7 +21,7 @@
   const HOME_FILES = ["hamoni-tote", "dearself-outer-box", "painkiller-coaster", "hamoni-takeaway-bag", "savage-not-sorry", "dearself-pouch", "painkiller-menu", "hamoni-pizza-box", "dearself-logo", "dearself-card-set", "dearself-cards"];
   const posts = [], extras = [];
   social.filter((b) => !HOME_SKIP.includes(b.id)).forEach((b) => {
-    b.photos.forEach((_, n) => posts.push({ src: photo(b.id, n), b, sec: W[0] }));
+    b.photos.forEach((_, n) => posts.push({ src: photo(b.id, n).replace("/brand/", "/brand/sm/"), b, sec: W[0] }));
   });
   HOME_FILES.forEach((name) => {
     const b = branding.brands.find((x) => (x.files || []).some((f) => f[0].startsWith(name + ".")));
@@ -45,7 +45,7 @@
     t.type = "button"; t.className = "tile";
     if (it.doc) t.style.background = it.b.logoBg || "#000"; // cut-outs sit on the brand colour, never white
     t.setAttribute("aria-label", `${it.b.name}: open the work`);
-    t.innerHTML = `<img src="${it.src}" alt="" draggable="false" loading="${k < 30 ? "eager" : "lazy"}">`;
+    t.innerHTML = `<img src="${it.src}" alt="" draggable="false" decoding="async" loading="${k < 30 ? "eager" : "lazy"}">`;
     t.addEventListener("pointerenter", () => { tip.textContent = `${it.b.name} · ${it.b.cat}`; tip.classList.add("show"); });
     t.addEventListener("pointerleave", () => tip.classList.remove("show"));
     t._it = it;
@@ -164,10 +164,11 @@
   // "338K Views · Messika", or whichever half is known
   const caption = ([views, name] = []) => [views && `${views} Views`, name].filter(Boolean).join(" · ");
 
-  // website brands list their steps as the points
-  const ptsHTML = (b) => (b.points ? b.points.map(esc) : b.steps.map(([t, x]) => `<b class="label">${esc(t)}:</b> ${esc(x)}`)).map((p) => `<li>${p}</li>`).join("");
+  // what I led for a brand, as short chips
+  const chipsHTML = (b, cls = "") => b.does ? `<ul class="chips ${cls}" aria-label="My role">${b.does.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>` : "";
 
   /* what a brand's pop-up holds: its story, then its collateral folder or its website */
+  const pad2 = (n) => String(n + 1).padStart(2, "0");
   const bare = (u) => u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
   const colsHTML = (a, b) => `<div class="case__cols"><div>${a}</div><div>${b}</div></div>`;
 
@@ -176,14 +177,24 @@
         ${n ? "" : `<span class="shot__bar" aria-hidden="true"><i></i><i></i><i></i><span>${esc(bare(b.url))}</span></span>`}
         <img src="../assets/web/${f}" alt="${esc(b.name)} website: ${esc(cap)}" width="1440" height="900">
       </button>`).join("")}</div>
-      ${colsHTML(`<h3 class="label">The Challenge</h3><p>${esc(b.challenge)}</p>`, `<h3 class="label">The Strategy</h3><p>${esc(b.strategy)}</p>`)}
-      <h3 class="label case__sub">How The Website Was Made</h3>
-      <ol class="flow">${b.steps.map(([t, x], n) => `<li><span class="flow__n" aria-hidden="true">${n + 1}</span><h4 class="label">${esc(t)}</h4><p>${esc(x)}</p></li>`).join("")}</ol>`;
+      ${colsHTML(`<h3 class="label">The Brief</h3><p>${esc(b.brief)}</p>`, `<h3 class="label">The Idea</h3><p>${esc(b.idea)}</p>`)}
+      <h3 class="label case__sub">How It Came Together</h3>
+      <ol class="steps">${b.steps.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>`;
   }
 
+  const evSrc = (f) => `../assets/events/${f}${f.endsWith(".mp4") ? "" : ".jpg"}`;
+  const evPost = ([f, label, views], ev) => {
+    const cap = `<span class="ev__cap">${views ? `<b>${esc(views)}</b> Views · ` : ""}${esc(label)}</span>`;
+    return f.endsWith(".mp4")
+      ? `<figure class="ev__post ev__post--video"><video src="${evSrc(f)}#t=0.5" preload="metadata" playsinline controls aria-label="${esc(ev)}: ${esc(label)}"></video>${cap}</figure>`
+      : `<a class="ev__post" href="https://www.instagram.com/p/${f}/" target="_blank" rel="noopener"><span class="ev__img"><img src="${evSrc(f)}" alt="${esc(ev)}: ${esc(label)}" loading="lazy" decoding="async"><span class="ev__ig" aria-hidden="true">↗</span></span>${cap}</a>`;
+  };
   const eventsHTML = (b) => `<div class="case__events" id="caseEvents">
       <div class="events__head"><h3 class="label">Events Managed</h3><p>${esc(b.eventsText)}</p></div>
-      <ul class="events">${b.events.map(([name, when, text]) => `<li><h4 class="label">${esc(name)}</h4><p class="events__when">${esc(when)}</p><p>${esc(text)}</p></li>`).join("")}</ul>
+      ${b.events.map(([name, when, line, posts], n) => `<article class="ev">
+        <div class="ev__head"><span class="ev__n" aria-hidden="true">${pad2(n)}</span><h4 class="ev__name">${esc(name)}</h4><p class="ev__when">${esc(when)}</p><p class="ev__line">${esc(line)}</p></div>
+        <div class="ev__posts">${posts.map((p) => evPost(p, name)).join("")}</div>
+      </article>`).join("")}
     </div>`;
 
   function folderHTML(b) {
@@ -207,7 +218,6 @@
   }
 
   /* numbered rows, after the "How We Work" list on the Dark Portfolio reference: picture one side, 01. and the story the other */
-  const pad2 = (n) => String(n + 1).padStart(2, "0");
   function mediaHTML(b, sec) {
     if (b.shots) {
       return `<span class="row__site"><span class="shot__bar" aria-hidden="true"><i></i><i></i><i></i><span>${esc(bare(b.url))}</span></span>
@@ -215,7 +225,7 @@
     }
     if (sec.id === "social") {
       // every post with its views, in a strip that slides sideways as the page scrolls
-      return `<span class="row__track">${b.photos.map((p, n) => `<span class="row__post"><img src="${photo(b.id, n)}" alt="" loading="lazy">${p[0] ? `<span class="row__views"><span><b>${esc(p[0])}</b> Views</span>${p[1] ? `<i>${esc(p[1])}</i>` : ""}</span>` : ""}</span>`).join("")}</span>`;
+      return `<span class="row__track">${b.photos.map((p, n) => `<span class="row__post"><img src="${photo(b.id, n)}" alt="" loading="lazy" decoding="async">${p[0] ? `<span class="row__views"><span><b>${esc(p[0])}</b> Views</span>${p[1] ? `<i>${esc(p[1])}</i>` : ""}</span>` : ""}</span>`).join("")}</span>`;
     }
     const pics = b.files ? b.files.slice(0, 3).map((f) => file(f[0])) : b.photos.slice(0, 3).map((_, n) => photo(b.id, n));
     const order = pics.length === 3 ? [pics[1], pics[0], pics[2]] : pics; // the first picture sits in the middle, on top
@@ -232,7 +242,6 @@
     return `<span class="row__mark" style="--logo-bg:${b.logoBg || "#fff"}"><img src="${logo("mark/" + f.replace(/\.(jpg|svg)$/, ".png"))}" alt="${esc(b.name)} logo" width="${Math.round(w)}" height="${Math.round(h)}"></span>`;
   }
   function rowHTML(b, si, bi, sec) {
-    const story = b.text || b.challenge;
     const more = b.events ? "Events Managed" : b.files ? "Collateral Folder" : b.shots ? "Website And Strategy" : "";
     return `<article class="row" data-sec="${si}" data-b="${bi}">
       <button class="row__media${b.shots ? " row__media--web" : ""}" type="button" style="--panel:${b.files ? b.logoBg || "var(--deep)" : "var(--deep)"}" aria-label="${esc(b.name)}: open the work">${mediaHTML(b, sec)}</button>
@@ -243,7 +252,8 @@
         </div>
         <h3 class="row__name h3">${esc(b.name)}</h3>
         <p class="row__cat label">${esc(b.cat)}</p>
-        <p class="row__story">${esc(story)}</p>
+        <p class="row__story">${esc(b.tag)}</p>
+        ${chipsHTML(b, "row__chips")}
         <div class="row__acts">
           <button class="btn row__open" type="button">See The Work →</button>
           ${b.events ? `<button class="link row__more" type="button">${more} →</button>` : ""}
@@ -358,9 +368,10 @@
     $("#caseMeta").textContent = `${sec.title} · ${b.cat}`;
     $("#caseTitle").textContent = b.name;
     $("#caseTag").textContent = b.tag || "";
+    $("#caseRole").innerHTML = chipsHTML(b);
     body.innerHTML = b.shots
       ? siteHTML(b)
-      : colsHTML(`<p class="lead">${esc(b.text)}</p>`, `<h3 class="label">What I Did</h3><ul class="pts">${ptsHTML(b)}</ul>`) + (b.events ? eventsHTML(b) : "") + (b.files ? folderHTML(b) : "");
+      : (b.idea ? `<div class="case__idea"><h3 class="label">The Idea</h3><p class="lead">${esc(b.idea)}</p></div>` : "") + (b.events ? eventsHTML(b) : "") + (b.files ? folderHTML(b) : "");
     body.onclick = (e) => {
       const folder = e.target.closest(".folder"), t = e.target.closest("[data-n]");
       if (folder) openFolder(folder.getAttribute("aria-expanded") !== "true");
