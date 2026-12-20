@@ -15,7 +15,7 @@ window.WORK = [
     title: "Social Media",
     intro:
       "Strategy, content calendars, shoots and advertising for brands across hospitality, luxury retail, fashion, FMCG and education.",
-    services: ["Social media management", "Strategy", "Campaign planning", "Seasonal & occasion content", "Shoot planning", "Performance marketing", "Event coverage"],
+    services: ["Social media management", "Strategy", "Copywriting", "Campaign planning", "Seasonal & occasion content", "Shoot planning", "Performance marketing", "Event coverage"],
     brands: [
       { id: "chanakya", handles: ["the.chanakya"], tag: "Quiet luxury, consistently told.", name: "The Chanakya", cat: "Luxury retail · New Delhi", logo: "chanakya.png", logoPad: 17, eventsText, photos: [["338K","Messika"],["252K","Tiffany & Co."],["206K","Van Cleef & Arpels Boutique"],["202K","Festive Gifting"],["201K","An Afternoon With Van Cleef & Arpels"],["168K","Golden Goose Co-Creation"]],
         does: ["Social Strategy", "Campaign Planning", "Event Coverage", "Shoot Planning", "Performance Marketing"],
@@ -128,6 +128,13 @@ window.WORK = [
         does: ["Website Strategy", "Site Map", "Product Listing", "Launch Oversight"] },
     ],
   },
+];
+
+// About text for this edition, one paragraph per entry (the shared ../data.js summary is used by the older versions only)
+window.ABOUT = [
+  "I'm Isha, a Senior Brand Consultant at Beam and Words in New Delhi. I work with luxury and consumer brands across hospitality, retail, fashion, FMCG and education, shaping how they look, sound and show up, from the first strategy deck to the last caption.",
+  "My work sits where strategy meets execution. I set the positioning and tone of voice, plan the campaign calendars, write the copy, brief and direct shoots, cover events on the ground and run the performance campaigns that carry it all further. Along the way I have worked on The Chanakya, DLF Emporio, Hyatt Regency Jaipur Mansarovar, Label Advaya and Almost Gods.",
+  "Before Beam and Words, I was a Brand Consultant at Brand Affair in Kolkata, running end-to-end marketing for FMCG, hospitality and lifestyle brands, and worked in the founder's office at Zerome Kabel, building a brand's digital presence from zero. I studied marketing at FLAME University, Pune.",
 ];
 
 // About figures for this edition (the shared ../data.js stats are used by the older versions only).

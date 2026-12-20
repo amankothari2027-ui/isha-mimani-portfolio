@@ -11,7 +11,7 @@
   const social = W.find((s) => s.id === "social").brands;
 
   document.querySelectorAll(".year").forEach((n) => (n.textContent = new Date().getFullYear()));
-  $("#summary").textContent = D.person.summary;
+  $("#summary").innerHTML = (window.ABOUT || [D.person.summary]).map((t) => `<p>${esc(t)}</p>`).join("");
 
   /* ---------- the globe: social posts and brand collateral tiled over a turning sphere ---------- */
   const stage = $("#stage"), globe = $("#globe"), home = $("#home"), tip = $("#tip");
@@ -56,9 +56,17 @@
   });
 
   let R = 300;
+  const inHero = !!stage.closest(".hero"); // home page: the globe fills the first screen, a touch larger on phones
   function layout() {
     const w = stage.clientWidth, h = stage.clientHeight;
-    R = Math.round(clamp(Math.min(w * 0.3, h * 0.34), 140, 350));
+    R = Math.round(clamp(Math.min(w * (inHero && w < 760 ? 0.42 : 0.3), h * 0.34), 140, 350));
+    if (inHero) {
+            const face = document.getElementById("magnetWrap");
+      // the globe keeps its full size; where there is no room for her beside it, she tucks into the bottom-left corner instead
+      const side = parseFloat(getComputedStyle(stage.closest(".hero")).getPropertyValue("--side")) || 0.74; // her scale at the side
+      stage.closest(".hero").classList.toggle("is-corner", !!face && w >= 760 && w / 2 - R < face.offsetWidth * side + 125);
+      stage.closest(".hero").style.setProperty("--gr", R + "px");
+    }
     const bandH = R * ((21 * Math.PI) / 180) * 0.9;
     tiles.forEach((t) => {
       const tw = ((2 * Math.PI * R * Math.cos((t.lat * Math.PI) / 180)) / t.n) * 0.9;
@@ -78,7 +86,7 @@
   });
   stage.addEventListener("pointerleave", () => { leanX = 0; leanY = 0; });
   stage.addEventListener("pointerdown", (e) => {
-    if (diving || e.target.closest("a")) return;
+    if (diving || e.__face || e.target.closest("a, .contact-btn")) return; // e.__face: a press on the portrait
     drag = { x: e.clientX, y: e.clientY, tile: e.target.closest(".tile") }; dragged = false;
   });
   addEventListener("pointermove", (e) => {
@@ -124,7 +132,7 @@
   }
   function diveFromPoint(x, y, tile) {
     // only presses on the sphere itself count, not the empty space around it
-    const r = stage.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const r = globe.getBoundingClientRect(), cx = r.left, cy = r.top; // the globe's own centre, wherever the layout puts it
     if (tile || Math.hypot(x - cx, y - cy) < R * 1.05) dive(tile ? tile._it : null);
   }
 
@@ -143,6 +151,7 @@
     }
     requestAnimationFrame(frame);
   }
+  addEventListener("globe:arrive", () => { if (!reduce) vx = 0.4; }); // she points, it rolls in and whips round
   addEventListener("resize", layout);
   layout();
   requestAnimationFrame(frame);

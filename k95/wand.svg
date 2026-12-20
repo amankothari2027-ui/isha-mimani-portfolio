@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="s" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2a0410"/>
+      <stop offset="1" stop-color="#5a0f26"/>
+    </linearGradient>
+  </defs>
+  <!-- the stick, tip at the top left -->
+  <path d="M9.2 7.4 L29.2 27.4 L27.4 29.2 L7.4 9.2 Z" fill="url(#s)" stroke="#f4f6ff" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="M9.6 9.6 L12.4 12.4" stroke="#a9b8da" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- the star at the tip -->
+  <path d="M5 0.6 L6.3 3.7 L9.4 5 L6.3 6.3 L5 9.4 L3.7 6.3 L0.6 5 L3.7 3.7 Z" fill="#ffffff" stroke="#a9b8da" stroke-width="0.8" stroke-linejoin="round"/>
+</svg>
